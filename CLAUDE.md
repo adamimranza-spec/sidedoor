@@ -13,7 +13,7 @@ The cold email system is based on a proven framework (200+ meetings booked, 50K+
 ## Tech Stack
 - Frontend: Single HTML file (`index.html` — HTML + CSS + JavaScript, no framework)
 - Backend: `api/generate.js` — a Vercel serverless function. The frontend never talks to Claude or Prospeo directly; it only calls `/api/generate`.
-- AI: Claude API (`claude-sonnet-4-5`), called server-side only
+- AI: Claude API (`claude-sonnet-5-5`), called server-side only
 - Contact & company discovery: Prospeo (`search-company`, `search-person`, `enrich-person`) — one provider for the whole pipeline. No Tavily, no Serper, no other search provider.
 - Hosting: Vercel (static frontend + one serverless function)
 - No database. No login.

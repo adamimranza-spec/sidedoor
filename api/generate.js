@@ -6,7 +6,7 @@
 // mode still works, just without that backfill.
 
 const ANTHROPIC_API         = 'https://api.anthropic.com/v1/messages';
-const MODEL                 = 'claude-sonnet-4-5';
+const MODEL                 = 'claude-sonnet-5-5';
 const PROSPEO_SEARCH_COMPANY = 'https://api.prospeo.io/search-company';
 const PROSPEO_SEARCH_PERSON  = 'https://api.prospeo.io/search-person';
 const PROSPEO_ENRICH         = 'https://api.prospeo.io/enrich-person';
