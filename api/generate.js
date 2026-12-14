@@ -390,7 +390,7 @@ function parseClaudeJSON(text) {
   throw new Error('Could not parse Claude JSON');
 }
 
-async function callClaude(apiKey, systemPrompt, userPrompt, maxTokens = 4096) {
+async function callClaude(apiKey, systemPrompt, userPrompt, maxTokens = 8192) {
   const res = await fetch(ANTHROPIC_API, {
     method: 'POST',
     headers: {
@@ -415,8 +415,10 @@ async function callClaude(apiKey, systemPrompt, userPrompt, maxTokens = 4096) {
   }
 
   const data = await res.json();
-  const rawResult = data?.content?.[0]?.text;
+  // Newer models can put a (possibly empty) thinking block first, so take the first text block.
+  const rawResult = (data?.content || []).find(b => b.type === 'text')?.text;
   if (!rawResult) throw new Error('Empty response from Claude.');
+  if (data.stop_reason === 'max_tokens') console.warn('[Claude] response hit max_tokens and may be cut off.');
   return parseClaudeJSON(rawResult);
 }
 
@@ -905,7 +907,7 @@ async function handleDiscoverMode(req, res, apiKey, prospeoKey, serperKey) {
   // Pass 1: persona + target industries + target titles
   let personaData;
   try {
-    personaData = await callClaude(apiKey, SYSTEM_PROMPT_PERSONA, buildPersonaPrompt(background), 1024);
+    personaData = await callClaude(apiKey, SYSTEM_PROMPT_PERSONA, buildPersonaPrompt(background), 2048);
   } catch (err) {
     console.error('Claude call failed (persona pass):', err.message);
     const clientStatus = err.status === 429 ? 429 : (err.status >= 500 || !err.status) ? 502 : (err.status || 502);
@@ -968,7 +970,7 @@ async function handleDiscoverMode(req, res, apiKey, prospeoKey, serperKey) {
   // Pass 2: pitch email sequence per company, grounded in the real signal
   let pitchData = { opportunities: [] };
   try {
-    pitchData = await callClaude(apiKey, SYSTEM_PROMPT_PITCH, buildPitchPrompt(background, baseOpportunities), 4096);
+    pitchData = await callClaude(apiKey, SYSTEM_PROMPT_PITCH, buildPitchPrompt(background, baseOpportunities), 8192);
   } catch (err) {
     console.error('Claude call failed (pitch pass):', err.message);
   }
